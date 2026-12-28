@@ -8,7 +8,7 @@ We tried downloading more VRAM. Windows still says 11 GB.
 
 So we rewrote a few CUDA kernels. On a **GTX 1080 Ti**, Comet 12B went from **28.52 to 37.13 tokens/s** in a paired benchmark. Then we pushed a separate experimental build to **163,840 tokens** with **all 49 layers on the GPU**.
 
-**Alpha preview.** We’re preparing the first Windows build. The button opens GitHub Releases, where the ZIP will appear when it ships.
+**Windows alpha** · [Install with screenshots](LM-STUDIO.md) · [Verify SHA-256](SHA256SUMS)
 
 [![Download More GPU](download.svg)](https://github.com/atlas-ocm/fwell.cpp/releases)
 
@@ -20,12 +20,15 @@ FWell.cpp is a Pascal-tuned build of [llama.cpp](https://github.com/ggml-org/lla
 
 ## Quick start
 
-These steps apply once the alpha ZIP is available.
+Choose the Windows x64 SM61 ZIP under **Assets**. GitHub's automatic source archives do not include the installer.
 
 1. Install LM Studio and its stock NVIDIA CUDA llama.cpp runtime. Keep the stock runtime installed.
 2. Download the [Windows ZIP](https://github.com/atlas-ocm/fwell.cpp/releases), choose **Extract All**, then double-click **`Download More GPU.cmd`**.
 3. In LM Studio, press **Ctrl+Shift+R** and check the GGUF runtime. If prompted, restart LM Studio and select **FWell.cpp (Pascal) 0.1.0**.
 4. Open **Library → Load**, choose your GGUF and check **Engine Override**. Start with 4,096 tokens, Flash Attention on and one parallel request. Load the model.
+
+> [!TIP]
+> **Hold Alt and click** a preset under **Inference → Preset**, then reload the model when **Reload Needed** appears. Start with **07 LIGHT 16K Q8_0** if VRAM is tight. [See all eight presets and the illustrated guide](LM-STUDIO.md#4-apply-a-context-preset).
 
 **SillyTavern** users can keep their LM Studio connection, typically `http://127.0.0.1:1234/v1`. A saved per-model override takes priority over the global engine. If JIT loads a larger context than you expected, check that model's saved settings.
 
@@ -33,9 +36,9 @@ These steps apply once the alpha ZIP is available.
 
 ### What actually gets downloaded?
 
-The installer looks for a compatible local CUDA 11 or 12 library set. With the stock CUDA 11 libraries on our test PC, the experimental installer downloaded **0 bytes of additional CUDA libraries**. If no compatible set or verified cache is available, setup can fetch about **551 MiB** from NVIDIA and verify the archives against pinned SHA-256 hashes.
+The installer looks for a compatible local CUDA 11 or 12 library set. With the stock CUDA 11 libraries on our test PC, the installer downloaded **0 bytes of additional CUDA libraries**. If no compatible set or verified cache is available, setup can fetch about **551 MiB** from NVIDIA and verify the archives against pinned SHA-256 hashes.
 
-The planned ZIP contains FWell binaries. Models, NVIDIA drivers, NVIDIA runtime DLLs and proprietary LM Studio binaries are excluded. Setup uses local NTFS hard links for LM Studio components. Run setup again after replacing the stock runtime.
+The Windows ZIP contains FWell binaries. Models, NVIDIA drivers, NVIDIA runtime DLLs and proprietary LM Studio binaries are excluded. Setup uses local NTFS hard links for LM Studio components. Run setup again after replacing the stock runtime.
 
 **Requirements** · Windows x64, AVX2 CPU, Microsoft VC++ x64 runtime, compatible NVIDIA driver and a local NTFS profile for LM Studio integration. GPU testing has been limited to one GTX 1080 Ti 11 GB. Other GPUs and multi-GPU setups are unverified.
 
