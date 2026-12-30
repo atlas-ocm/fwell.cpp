@@ -95,8 +95,6 @@ We have no paired speed series for modes I and Q on the released package, so thi
 
 8,192-token context, FP16 K/V, batch and microbatch 512, Flash Attention on, one slot, one CPU thread, temperature 0. Each prompt generated 256 tokens after two 64-token warm-ups. Prompts had 121 to 202 tokens. Decode speed excludes prompt processing and comes from the server's own timings. Each run started after average CPU load dropped to 40% or below. The files matched the binaries in the published ZIP. The [setup command](#bushido-setup) leaves CPU threads, batch sizes and sampling at the server defaults, so your numbers can differ.
 
-The v0.1.1-alpha release notes list the overall baseline as 53.0. That figure was computed from speeds already rounded to one decimal. The raw logs give 52.94.
-
 </details>
 
 ### Research benchmark — STRATA-05 Bushido Edition
