@@ -12,7 +12,9 @@ FWell.cpp is a Pascal-optimized GGUF inference runtime for coding, general-purpo
 | **+30.19%** decode, 28.52 → 37.13 tokens/s | Comet 12B Q4_K_S | Against stock CUDA. Earlier FWell R3 build, no MTP. [Details](#12b-models-against-stock-cuda) |
 | **163,840-token** context on 11 GB | Comet 12B Q4_K_S | Experimental research build, 11.05 tokens/s, beyond the model's native window. [Details](#the-160k-experiment) |
 
-Three separate tests with different models and builds. Don't compare the rows with each other.
+[How much context actually fits?](#speed-and-context-on-11-gb) · The three results above come from separate tests.
+
+**Planned for the next build** · We're optimizing selected models and working on automatic profile selection at model load. FWell will use the model, quantization, requested context and available VRAM to choose a compatible profile. We're testing whether Auto can also select the full Bushido H profile for MTP-3 when it fits. The current release still requires manual setup for Bushido.
 
 [![Download More GPU](download.svg)](https://github.com/atlas-ocm/fwell.cpp/releases)
 
@@ -66,6 +68,12 @@ From the extracted folder in Windows PowerShell, run `./Install-FWell.ps1 -Check
 All results come from one GTX 1080 Ti 11 GB on Windows. Speeds are generated tokens per second, higher is better.
 
 **How percentages work here.** Speeds are medians of the raw measurements, shown with two decimals. A row with a single pair shows that pair. Every change is (New / Baseline − 1) × 100%, calculated from the numbers shown, so you can check it with a calculator. Compare speeds only within one table, because the tables use different builds and test series.
+
+### Speed and context on 11 GB
+
+Can stock llama.cpp run the same model at the same context length and speed? Our short coding test answers only part of that question. Both engines loaded Qwen3.5-9B IQ4_XS with an 8,192-token window in our STRATA-05 research comparison. The Python request used **121 input tokens and 256 generated tokens**. It measured 71.60 tokens/s on upstream llama.cpp and 84.12 on the FWell H research build.
+
+The [160K experiment](#the-160k-experiment) used a different model, Comet 12B, and an experimental cache layout. It did not measure stock llama.cpp at 160K.
 
 ### Bushido benchmarks, Qwen3.5-9B IQ4_XS
 
@@ -147,7 +155,7 @@ In a live LM Studio chat on 0.1.0, one 61-token Comet reply was reported at **40
 
 Each speed is the median of four runs. The changes are small next to the variation between runs of the same version, so we don't read them as a speedup or a slowdown. Comet on 0.1.0, for example, ranged from 32.67 to 36.99 tokens/s. In the first Ethereal pair an outside load roughly halved the speed of both versions, so treat that row with extra caution.
 
-Token IDs matched in all 48 runs. GPU layers matched and peak dedicated VRAM agreed within 2 MiB.
+Output token ID hashes agreed within each model configuration across all 48 runs. GPU layer counts matched. Dedicated VRAM readings differed by at most 1.30 MiB across the 23 pairs with both readings available. One reading was missing for François Huali on 0.1.0.
 
 Comet appears twice in this README. **37.13** tokens/s is the historical R3 result against stock CUDA. **36.65** is the later repeat measurement of the released 0.1.0 package.
 
