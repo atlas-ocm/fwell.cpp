@@ -1,4 +1,4 @@
-# FWell.cpp v0.1.0-alpha on Windows
+# FWell.cpp v0.1.1-alpha on Windows
 
 Use this guide to run GGUF models in LM Studio or connect SillyTavern to its local server. FWell.cpp is an independent build of [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/957aeb2e512bf105175ef5992d61d4e1842c9755). The package includes a standalone server and experimental LM Studio integration.
 
@@ -6,12 +6,12 @@ Use this guide to run GGUF models in LM Studio or connect SillyTavern to its loc
 
 ## 1. Download and check the package
 
-Use the [GitHub Releases page](https://github.com/atlas-ocm/fwell.cpp/releases). Choose **`fwell-v0.1.0-alpha-windows-x64-sm61.zip`** under Assets. The automatic GitHub source archives do not contain the Windows installer.
+Use the [GitHub Releases page](https://github.com/atlas-ocm/fwell.cpp/releases). Choose **`fwell-v0.1.1-alpha-windows-x64-sm61.zip`** under Assets. The automatic GitHub source archives do not contain the Windows installer.
 
 Open PowerShell in your download folder and run
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\fwell-v0.1.0-alpha-windows-x64-sm61.zip' | Format-List
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\fwell-v0.1.1-alpha-windows-x64-sm61.zip' | Format-List
 ```
 
 Compare all 64 characters with [SHA256SUMS](SHA256SUMS). Letter case does not matter. If they differ, discard the download and get a fresh copy.
@@ -21,15 +21,19 @@ Compare all 64 characters with [SHA256SUMS](SHA256SUMS). Letter case does not ma
 1. Use Windows x64 with an AVX2 CPU, the Microsoft Visual C++ x64 runtime, a compatible NVIDIA driver and a local NTFS profile.
 2. In LM Studio press **Ctrl+Shift+R**. Install the standard **CUDA llama.cpp (Windows)** runtime if needed. Keep it installed.
 3. In File Explorer right-click the downloaded ZIP, choose **Extract All**, then open the extracted folder. Double-click **Download More GPU.cmd**. Read the final status and log location before closing the console.
-4. Open LM Studio and press **Ctrl+Shift+R** again. In **Runtime Selections → GGUF**, choose **FWell.cpp v0.1.0**. If the entry is missing, exit LM Studio from the tray, reopen it and check the selector again.
+4. Open LM Studio and press **Ctrl+Shift+R** again. In **Runtime Selections → GGUF**, choose **FWell.cpp v0.1.1**. If the entry is missing, exit LM Studio from the tray, reopen it and check the selector again.
 
 ![The GGUF selector at the top of Runtime settings shows FWell.cpp v0.1.0](screenshots/01-runtime.png)
 
-The selector at the top is the important control. The list below can still show the stock CPU, CUDA and Vulkan engines. The runtime identifier is `Pascal@0.1.0`.
+The screenshots were taken with 0.1.0. The entry now reads 0.1.1. The selector at the top is the important control. The list below can still show the stock CPU, CUDA and Vulkan engines. The runtime identifier is `Pascal@0.1.1`.
 
 Setup chooses a matching CUDA 11 or CUDA 12 backend. It can reuse local libraries or verified cached archives. If needed, it downloads up to about 551 MiB from NVIDIA. It does not install a driver or toolkit. The ZIP excludes models, NVIDIA runtime DLLs and proprietary LM Studio binaries.
 
 LM Studio integration uses local hard links to stock components. **Do not edit the linked files.** Rerun setup after replacing the stock runtime or its vendor package. Setup may start LM Studio while checking registration.
+
+### Update or go back
+
+**Updating from 0.1.0.** Run **Download More GPU.cmd** from the new folder. In LM Studio, 0.1.1 installs next to 0.1.0 and both stay in the runtime list. To go back, select **FWell.cpp v0.1.0** again, then run **Uninstall FWell.cmd** from the 0.1.1 folder if you no longer want it. The eight presets are shared and stay while either version is installed. If you remove 0.1.0 with its own uninstaller, it also removes unmodified presets. Run the 0.1.1 setup again to restore them. The standalone server is replaced in place. To go back, run the 0.1.0 installer with `-Standalone`.
 
 ## 3. Load a model
 
@@ -101,6 +105,8 @@ The standalone executable is `%LOCALAPPDATA%\FWell-Standalone\server\llama-serve
 
 ## Test scope and licenses
 
-The installer added all eight presets in an isolated profile and restored two missing presets on repeat installation. On the existing LM Studio profile, all eight definitions matched and all eight files retained their hashes, timestamps and file IDs. The user confirmed visibility in the menu. The empty-directory test on that live profile was skipped because a process remained active.
+For 0.1.1, setup ran on a live LM Studio 0.4.32 profile with the CUDA 11 libraries of the stock runtime. The app listed the engine as compatible. Comet 12B Q4_K_S loaded at 4,096 tokens and gave the same reply on 0.1.1 and 0.1.0. Switching to 0.1.0 and back worked, and uninstalling restored the previous engine. We did not repeat the preset menu, SillyTavern and long-context checks from 0.1.0.
+
+For 0.1.0, the installer added all eight presets in an isolated profile and restored two missing presets on repeat installation. On the existing LM Studio profile, all eight definitions matched and all eight files retained their hashes, timestamps and file IDs. The user confirmed visibility in the menu. The empty-directory test on that live profile was skipped because a process remained active.
 
 FWell's original changes are [MIT licensed](LICENSE). The ZIP includes the upstream license, third-party notices and dependency terms. LM Studio and NVIDIA components remain subject to their respective terms. This is an independent community project.

@@ -12,11 +12,11 @@ So we rewrote a few CUDA kernels. On a **GTX 1080 Ti**, Comet 12B went from **28
 
 [![Download More GPU](download.svg)](https://github.com/atlas-ocm/fwell.cpp/releases)
 
-**Windows x64 · v0.1.0-alpha · NVIDIA Pascal SM 6.1** · [Quick start](#quick-start) · [Benchmarks](#benchmarks) · [The 160K experiment](#the-160k-experiment)
+**Windows x64 · v0.1.1-alpha · NVIDIA Pascal SM 6.1** · [Quick start](#quick-start) · [Benchmarks](#benchmarks) · [The 160K experiment](#the-160k-experiment)
 
 FWell.cpp is a Pascal-tuned build of [llama.cpp](https://github.com/ggml-org/llama.cpp) for local GGUF inference. Pick it as your engine in LM Studio, keep your models and chat history, and use SillyTavern as usual. A standalone server is included too.
 
-> **What does 40.80 tokens/s mean?** That's what LM Studio reported for one 61-token Comet reply in a live chat. At 160K, the experimental build decoded at **11.05 tokens/s**. Same card, very different workloads.
+> **What does 40.80 tokens/s mean?** That's what LM Studio reported for one 61-token Comet reply in a live chat on 0.1.0. At 160K, the experimental build decoded at **11.05 tokens/s**. Same card, very different workloads.
 
 ## Quick start
 
@@ -24,7 +24,7 @@ Choose the Windows x64 SM61 ZIP under **Assets**. GitHub's automatic source arch
 
 1. Install LM Studio and its stock NVIDIA CUDA llama.cpp runtime. Keep the stock runtime installed.
 2. Download the [Windows ZIP](https://github.com/atlas-ocm/fwell.cpp/releases), choose **Extract All**, then double-click **`Download More GPU.cmd`**.
-3. In LM Studio, press **Ctrl+Shift+R** and check the GGUF runtime. If prompted, restart LM Studio and select **FWell.cpp (Pascal) 0.1.0**.
+3. In LM Studio, press **Ctrl+Shift+R** and check the GGUF runtime. If prompted, restart LM Studio and select **FWell.cpp (Pascal) 0.1.1**.
 4. Open **Library → Load**, choose your GGUF and check **Engine Override**. Start with 4,096 tokens, Flash Attention on and one parallel request. Load the model.
 
 > [!TIP]
@@ -33,6 +33,10 @@ Choose the Windows x64 SM61 ZIP under **Assets**. GitHub's automatic source arch
 **SillyTavern** users can keep their LM Studio connection, typically `http://127.0.0.1:1234/v1`. A saved per-model override takes priority over the global engine. If JIT loads a larger context than you expected, check that model's saved settings.
 
 **To uninstall**, unload the model, switch back to your previous engine, clear any FWell-specific override and run **`Uninstall FWell.cmd`** from the extracted folder.
+
+### Updating from 0.1.0
+
+Run **Download More GPU.cmd** from the new folder. In LM Studio, 0.1.1 installs next to 0.1.0 and both stay in the runtime list. To go back, select **FWell.cpp v0.1.0** again, then run **Uninstall FWell.cmd** from the 0.1.1 folder if you no longer want it. The eight presets are shared and stay while either version is installed. If you remove 0.1.0 with its own uninstaller, it also removes unmodified presets. Run the 0.1.1 setup again to restore them. The standalone server is replaced in place. To go back, run the 0.1.0 installer with `-Standalone`.
 
 ### What actually gets downloaded?
 
@@ -66,6 +70,19 @@ The first four rows won in both run orders. The last two are single-pair observa
 
 **The trade-off is prompt processing.** On Comet Q4_K_S, prefill fell from 647.87 to 588.73 tokens/s. FWell helps most when you spend more time reading generated replies than feeding the model fresh text.
 
+### v0.1.1-alpha against v0.1.0-alpha
+
+Both released packages, installed as standalone servers with the CUDA 12 backend, default settings, no MTP. Same inputs and settings as the table above. Every model ran four pairs in both orders. The first two pairs ran on a busy desktop and scattered from −6.5% to +10.0%, so we repeated each model while the machine was quiet. In the first Ethereal pair an outside load roughly halved the speed of both versions. Token IDs matched in all 48 runs. GPU layers matched and peak dedicated VRAM agreed within 2 MiB. Speeds and percentages are medians.
+
+| Model | GGUF | 0.1.0 tokens/s | 0.1.1 tokens/s | Decode change, four pairs | Decode change, two quiet pairs | Prefill change | GPU layers |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Comet 12B v7 | Q4_K_S | 36.65 | 36.39 | +0.1% | +0.5% / −0.4% | +0.2% | 49/49 |
+| Captain Eris Nebula 12B | Q4_K_S | 39.05 | 39.20 | 0.0% | +0.4% / +0.4% | −0.3% | 41/41 |
+| Captain Eris Nebula 12B | Q5_K_M | 31.89 | 32.02 | +0.1% | +0.1% / +0.7% | +0.1% | 41/41 |
+| François Huali 12B | Q5_K_M | 32.27 | 32.22 | −0.4% | −1.1% / 0.0% | −0.2% | 41/41 |
+| Ethereal Aurora 12B | Q5_K_M | 30.53 | 31.95 | +3.6% | +3.2% / 0.0% | −0.3% | 41/41 |
+| Mistral Nemo Instruct 2407 12B | Q5_K_M | 32.62 | 32.73 | +0.3% | +0.9% / −0.2% | 0.0% | 41/41 |
+
 <details>
 <summary>How we measured it and what we checked for correctness</summary>
 
@@ -93,7 +110,33 @@ At 128K, Comet recovered all three planted codes and scored **14/17** on one syn
 
 **160K exceeds Comet's native 128K window.** The run proves capacity on an experimental build. It gives no guarantee of reliable recall at that depth. At 176K, PCIe traffic rose sharply. We stopped both 192K attempts before generation.
 
-The mixed-cache tests used research builds and settings. Selecting 160K in the alpha GUI alone won't reproduce them. The benchmarks above predate the combined installer.
+The mixed-cache tests used research builds and settings. Selecting 160K in the alpha GUI alone won't reproduce them. The stock versus R3 benchmarks above predate the combined installer.
+
+## Bushido, experimental
+
+Bushido is a set of Pascal kernels for models that carry their own MTP draft layer. It is **off by default** and works in the **standalone server with the CUDA 12 backend** only.
+
+It was built and tested on one model, **Qwen3.5-9B IQ4_XS** with its built-in MTP head. The kernels accept only that model's IQ4_XS and Q6_K matrix shapes. Other models keep the regular path. The RP models we benchmark have no MTP layer, so Bushido does nothing for them.
+
+```powershell
+$env:FWELL_STRATA_MMVQ='14'
+$env:FWELL_CUDA_GRAPH_N4='1'
+$env:FWELL_BUSHIDO='3'
+& "$env:LOCALAPPDATA\FWell-Standalone\server\llama-server.exe" -m "C:\Models\Qwen3.5-9B-IQ4_XS.gguf" --host 127.0.0.1 --port 8080 -ngl 99 -c 8192 -np 1 -fa on --spec-type draft-mtp --spec-draft-n-max 3
+```
+
+| FWELL_BUSHIDO | Repacked weights | Extra VRAM |
+|---:|---|---:|
+| 0 or unset | none | 0 |
+| 1 | IQ4_XS | 2,992 MiB |
+| 2 | Q6_K output head | 796 MiB |
+| 3 | both | 3,788 MiB |
+
+The server repacks the weights at load time, which usually took 8 to 11 seconds here and up to 19 seconds when we reloaded the model in one process. It does so only with one slot, `draft-mtp` as the only speculative type and `--spec-draft-n-max 3`. In any other setup it prints a notice, allocates nothing extra and runs normally. An invalid value stops the server with a message. The CUDA 11 backend refuses values 1 to 3 and says so.
+
+On our GTX 1080 Ti this package generated **61.5 tokens/s** with these three variables and **53.0 tokens/s** with the same MTP setup without them (8K context, FP16 K/V, batch 512, median over four Russian test prompts, 256 tokens each, greedy, six paired runs). The average over the four prompts rose in every pair, by 12.7 to 18.3 %. The coding prompt alone went from 70.9 to 80.6 tokens/s. To turn it off, close the server and that PowerShell window, or run `Remove-Item Env:FWELL_BUSHIDO,Env:FWELL_STRATA_MMVQ,Env:FWELL_CUDA_GRAPH_N4`.
+
+LM Studio starts its own server process and does not expose these variables. Bushido was not tested there and brings no speedup in LM Studio.
 
 ## Under the hood
 
@@ -113,6 +156,6 @@ Please keep private chats, model weights, credentials and personal paths out of 
 
 ---
 
-Built on [llama.cpp](https://github.com/ggml-org/llama.cpp). Independent community project. No affiliation with NVIDIA or LM Studio.
+Built on [llama.cpp](https://github.com/ggml-org/llama.cpp). Bushido uses kernels from [Strata](https://github.com/Niko1221/Strata) and a geometry idea from [PascaLLM](https://github.com/cardy0828/pascallm). Independent community project. No affiliation with NVIDIA or LM Studio.
 
 **Made in Ukraine 🇺🇦** · **$0** spent on a new graphics card.
